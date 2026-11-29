@@ -1,10 +1,13 @@
 import type {
   ApiResponse,
+  AuthUser,
   Category,
   Clue,
   CreateClueInput,
+  LoginInput,
   LostReport,
   MyClue,
+  RegisterInput,
   ReportDetail,
   ReportStatus,
   UpdateReportInput,
@@ -128,4 +131,20 @@ interface UserHistory {
 export async function getMyClues(userId: number): Promise<MyClue[]> {
   const data = await request<UserHistory>(`/users/${userId}/history`);
   return data.cluesHistory;
+}
+
+// ---------- Auth ----------
+
+export function registerUser(input: RegisterInput): Promise<AuthUser> {
+  return request<AuthUser>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function loginUser(input: LoginInput): Promise<AuthUser> {
+  return request<AuthUser>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }

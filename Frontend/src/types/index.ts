@@ -88,3 +88,24 @@ export interface MyClue {
   createdAt: string;
   report: Pick<LostReport, 'id' | 'title' | 'category' | 'status' | 'imageUrl' | 'lastSeenLocation'>;
 }
+
+export type UserRole = 'USER' | 'ADMIN';
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  tel: string | null;
+  role: UserRole;
+}
+
+export interface RegisterInput {
+  email: string;
+  name: string;
+  tel?: string;
+  password: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
