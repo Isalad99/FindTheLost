@@ -4,6 +4,7 @@ import type {
   Category,
   Clue,
   CreateClueInput,
+  CreateReportInput,
   LoginInput,
   LostReport,
   MyClue,
@@ -81,6 +82,18 @@ export async function getReports(category?: Category): Promise<LostReport[]> {
 
 export function getReportById(id: number): Promise<ReportDetail> {
   return request<ReportDetail>(`/reports/${id}`);
+}
+
+/** รายการแจ้งหายของผู้ใช้คนนี้ (หน้า My Lost) */
+export function getMyReports(userId: number): Promise<LostReport[]> {
+  return request<LostReport[]>(`/users/${userId}/reports`);
+}
+
+export function createReport(input: CreateReportInput): Promise<LostReport> {
+  return request<LostReport>('/reports', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
 
 export function updateReport(id: number, input: UpdateReportInput): Promise<LostReport> {

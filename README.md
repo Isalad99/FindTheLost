@@ -172,6 +172,7 @@ FindTheLost/
 | POST | `/api/clues` | ส่งเบาะแสให้กับเคส (ตรวจสอบสถานะว่าปิดเคสแล้วหรือไม่) |
 | DELETE | `/api/clues/:id` | ลบข้อมูลเบาะแส |
 | GET | `/api/users/:userId/history` | ดึงประวัติเบาะแสและโพสต์ของผู้ใช้ |
+| GET | `/api/users/:userId/reports` | ดึงรายการแจ้งหายของผู้ใช้ (หน้า My Lost) |
 | POST | `/api/auth/register` | สมัครสมาชิกผู้ใช้ใหม่ |
 | POST | `/api/auth/login` | เข้าสู่ระบบ |
 | GET | `/api/users` | ดึงรายชื่อผู้ใช้ทั้งหมด |

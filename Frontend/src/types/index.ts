@@ -71,6 +71,11 @@ export interface UpdateReportInput {
   imageUrl: string; // ว่างได้
 }
 
+// ข้อมูลที่ส่งไปสร้างรายการแจ้งหาย (POST /api/reports) = ฟิลด์เดียวกับตอนแก้ไข + ผู้แจ้ง
+export interface CreateReportInput extends UpdateReportInput {
+  userId: number;
+}
+
 // ข้อมูลที่ส่งไปสร้างเบาะแส (POST /api/clues)
 export interface CreateClueInput {
   message: string;
