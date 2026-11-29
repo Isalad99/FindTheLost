@@ -31,12 +31,15 @@ export default function MyLostPage() {
     setAdding(false);
   };
 
+  // ยังไม่ login → แสดงข้อความในหน้านี้ พร้อมปุ่มไปหน้า Login
+  // (ส่ง from ไปด้วย เพื่อให้ LoginPage พากลับมา /my-lost หลัง login สำเร็จ)
   if (!user) {
     return (
       <div className="text-center py-16 bg-white/70 rounded-3xl border border-gray-200">
-        <p className="font-semibold text-gray-800">กรุณาเข้าสู่ระบบเพื่อดูรายการแจ้งหายของคุณ</p>
+        <p className="font-semibold text-gray-800">กรุณาเข้าสู่ระบบเพื่อแจ้งหายและดูรายการแจ้งหายของคุณ</p>
         <Link
           to="/login"
+          state={{ from: "/my-lost" }}
           className="inline-block mt-4 px-5 py-2 rounded-full text-sm font-semibold bg-[#6b8cff] text-white hover:bg-[#5476f0] transition-colors"
         >
           เข้าสู่ระบบ
