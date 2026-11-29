@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Search } from 'lucide-react';
 
 export default function HeroBanner() {
@@ -14,15 +15,14 @@ export default function HeroBanner() {
           ร่วมส่งเบาะแสและช่วยเหลือเพื่อพาสิ่งสำคัญกลับคืนสู่ครอบครัวอย่างปลอดภัย
         </p>
 
-        {/* ปุ่มแจ้งหาย (ทำให้กดได้ตาม Requirement) */}
-        <button
-          type="button"
-          onClick={() => {}}
+        {/* ปุ่มแจ้งหาย: ไปหน้า My Lost เสมอ (ถ้ายังไม่ login หน้า My Lost จะแสดงข้อความให้เข้าสู่ระบบเอง) */}
+        <Link
+          to="/my-lost"
           className="inline-flex items-center gap-2 bg-[#1a1a1a] hover:bg-black text-white text-sm md:text-base font-medium px-5 py-2.5 rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
         >
           <Search className="w-4 h-4 text-white" />
           <span>แจ้งหาย</span>
-        </button>
+        </Link>
       </div>
 
       {/* ฝั่งขวา: รูปภาพ Placeholder (ตาม draft.png) */}

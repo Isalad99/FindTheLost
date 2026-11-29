@@ -54,6 +54,11 @@ const updateReportSchema = z.object({
   imageUrl: optionalUrl,
 });
 
+// Schema สำหรับสร้างรายการแจ้งหาย (POST) = ฟิลด์เดียวกับตอนแก้ไข + userId ของผู้แจ้ง
+const createReportSchema = updateReportSchema.extend({
+  userId: z.coerce.number().int().positive(),
+});
+
 // Schema สำหรับส่งเบาะแส
 const createClueSchema = z.object({
   message: z.string().trim().min(1, "กรุณากรอกข้อความเบาะแส").max(1000, "ยาวเกิน 1000 ตัวอักษร"),
@@ -163,35 +168,27 @@ app.get("/api/reports/:id", async (req: Request, res: Response) => {
 // 2.3 สร้างโพสต์แจ้งหายใหม่
 app.post("/api/reports", async (req: Request, res: Response) => {
   try {
-    const {
-      title,
-      category,
-      lostDate,
-      description,
-      lastSeenLocation,
-      contactTel,
-      imageUrl,
-      userId,
-    } = req.body;
-
-    // ตรวจสอบความถูกต้องของข้อมูลเบื้องต้น
-    if (!title || !category || !lostDate || !description || !lastSeenLocation || !contactTel || !userId) {
+    // ตรวจข้อมูลด้วย zod (กฎเดียวกับตอนแก้ไข) กันข้อมูลผิดรูปแบบเข้าฐานข้อมูล
+    const parsed = createReportSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน (title, category, lostDate, description, lastSeenLocation, contactTel, userId)",
+        message: "ข้อมูลไม่ถูกต้อง",
+        errors: formatZodError(parsed.error),
       });
     }
+    const body = parsed.data;
 
     const newReport = await prisma.lostReport.create({
       data: {
-        title,
-        category: category.toUpperCase() as Category,
-        lostDate: new Date(lostDate),
-        description,
-        lastSeenLocation,
-        contactTel,
-        imageUrl: imageUrl || null,
-        userId: Number(userId),
+        title: body.title,
+        category: body.category as Category,
+        lostDate: body.lostDate,
+        description: body.description,
+        lastSeenLocation: body.lastSeenLocation,
+        contactTel: body.contactTel,
+        imageUrl: body.imageUrl || null,
+        userId: body.userId,
         status: ReportStatus.LOST,
       },
       include: {
@@ -207,6 +204,10 @@ app.post("/api/reports", async (req: Request, res: Response) => {
       data: newReport,
     });
   } catch (error) {
+    // P2003 = userId ไม่มีอยู่จริง (Foreign key constraint)
+    if (prismaErrorCode(error) === "P2003") {
+      return res.status(404).json({ success: false, message: "ไม่พบผู้ใช้ที่ระบุ" });
+    }
     console.error("Error creating report:", error);
     res.status(500).json({ success: false, message: "เกิดข้อผิดพลาดในการสร้างรายการ" });
   }
@@ -441,6 +442,30 @@ app.get("/api/users/:userId/history", async (req: Request, res: Response) => {
 
 
 
+
+// 4.2 ดึงรายการแจ้งหายของ User (หน้า My Lost) เรียงจากล่าสุด
+app.get("/api/users/:userId/reports", async (req: Request, res: Response) => {
+  try {
+    const userId = parseId(req.params.userId);
+    if (userId === null) {
+      return res.status(400).json({ success: false, message: "User ID ไม่ถูกต้อง" });
+    }
+
+    const reports = await prisma.lostReport.findMany({
+      where: { userId },
+      include: {
+        user: { select: { id: true, name: true, tel: true } },
+        _count: { select: { clues: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    res.json({ success: true, count: reports.length, data: reports });
+  } catch (error) {
+    console.error("Error fetching user reports:", error);
+    res.status(500).json({ success: false, message: "เกิดข้อผิดพลาดในการดึงข้อมูล" });
+  }
+});
 
 // 5. หมวด: ระบบผู้ใช้และการยืนยันตัวตน (Auth / Users)
 

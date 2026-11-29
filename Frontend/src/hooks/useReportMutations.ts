@@ -1,12 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createClue,
+  createReport,
   deleteClue,
   deleteReport,
   updateReport,
   updateReportStatus,
 } from '../services/api';
-import type { CreateClueInput, ReportStatus, UpdateReportInput } from '../types';
+import type {
+  CreateClueInput,
+  CreateReportInput,
+  ReportStatus,
+  UpdateReportInput,
+} from '../types';
 
 /**
  * Zero-Refresh UI Update:
@@ -22,7 +28,21 @@ function useInvalidateReport(reportId: number) {
       queryClient.invalidateQueries({ queryKey: ['report', reportId] }),
       queryClient.invalidateQueries({ queryKey: ['reports'] }),
       queryClient.invalidateQueries({ queryKey: ['my-clues'] }),
+      queryClient.invalidateQueries({ queryKey: ['my-reports'] }),
     ]);
+}
+
+/** สร้างรายการแจ้งหายใหม่ แล้ว refetch รายการหน้า Dashboard และ My Lost */
+export function useCreateReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateReportInput) => createReport(input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['reports'] }),
+        queryClient.invalidateQueries({ queryKey: ['my-reports'] }),
+      ]),
+  });
 }
 
 export function useUpdateReport(reportId: number) {
@@ -51,6 +71,7 @@ export function useDeleteReport(reportId: number) {
   Promise.all([
     queryClient.invalidateQueries({ queryKey: ['reports'] }),
     queryClient.invalidateQueries({ queryKey: ['my-clues'] }),
+    queryClient.invalidateQueries({ queryKey: ['my-reports'] }),
   ]),
   });
 }
