@@ -1,7 +1,17 @@
-import { Link } from "react-router";
-import { Search, User } from "lucide-react";
+import { Link, useNavigate } from "react-router"; 
+import { LogOut, Search, User } from "lucide-react"; 
+import { useAuthStore } from "../stores/useAuthStore"; 
+
 
 export default function Navbar() {
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);    
+  const logout = useAuthStore((s) => s.logout); 
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
   return (
     <header className="sticky top-0 z-30 bg-[#fffffe] border-b border-gray-200/80 px-4 md:px-6 py-3">
       {/* 3 คอลัมน์: โลโก้ชิดซ้าย | ช่องค้นหากลางจอ | โปรไฟล์ชิดขวา */}
@@ -30,18 +40,45 @@ export default function Navbar() {
           />
         </div>
 
-        {/* ปุ่ม Profile ขวาสุด (คลิกได้) */}
-        <div className="flex items-center justify-self-end">
-          <button
-            type="button"
-            title="เข้าสู่ระบบ / โปรไฟล์"
-            onClick={() => {}}
-            className="p-1.5 rounded-full hover:bg-gray-100 transition-colors text-gray-900 cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center">
-              <User className="w-5 h-5" />
-            </div>
-          </button>
+        {/* ปุ่ม Login / โปรไฟล์ ขวาสุด */}
+        <div className="flex items-center justify-self-end gap-3">
+          {user ? (
+            // กรณี login แล้ว
+            <>
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center shrink-0">
+                  <User className="w-5 h-5" />
+                </div>
+                <span className="hidden sm:inline text-sm font-medium text-gray-800 max-w-32 truncate">
+                  {user.name}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="ออกจากระบบ"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">ออก</span>
+              </button>
+            </>
+          ) : (
+            // กรณียังไม่ login
+            <Link
+              to="/login"
+              title="เข้าสู่ระบบ"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-gray-100 transition-colors text-gray-900"
+            >
+              <span className="hidden sm:inline text-sm font-medium">
+                เข้าสู่ระบบ
+              </span>
+              <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center">
+                <User className="w-5 h-5" />
+              </div>
+            </Link>
+          )}
         </div>
       </div>
     </header>
