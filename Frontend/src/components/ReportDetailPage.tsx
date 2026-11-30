@@ -1,25 +1,14 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Check, Pencil, Phone, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
 import { ApiError, getReportById } from "../services/api";
-import {
-  useDeleteClue,
-  useDeleteReport,
-  useUpdateReportStatus,
-} from "../hooks/useReportMutations";
+import { useDeleteClue } from "../hooks/useReportMutations";
 import type { ReportDetail } from "../types";
 import ClueCard from "./report/ClueCard";
 import ClueForm from "./report/ClueForm";
-import EditReportForm from "./report/EditReportForm";
 import ErrorNotice from "./report/ErrorNotice";
 import Photo from "./report/Photo";
-import {
-  CATEGORY_LABEL,
-  formatDateTime,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "./report/utils";
+import { CATEGORY_LABEL, formatDateTime } from "./report/utils";
 
 function InfoRow({
   label,
@@ -68,10 +57,6 @@ export default function ReportDetailPage() {
   const isValidId = Number.isInteger(reportId) && reportId > 0;
 
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const {
     data: report,
@@ -88,8 +73,6 @@ export default function ReportDetailPage() {
       !(err instanceof ApiError && err.status === 404) && failureCount < 2,
   });
 
-  const statusMutation = useUpdateReportStatus(reportId);
-  const deleteReport = useDeleteReport(reportId);
   const deleteClue = useDeleteClue(reportId);
 
   // กลับหน้าก่อนหน้า ถ้าเปิดหน้านี้ตรง ๆ (ไม่มีประวัติ) ให้กลับ Dashboard
@@ -97,16 +80,6 @@ export default function ReportDetailPage() {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (idx > 0) navigate(-1);
     else navigate("/");
-  };
-
-  const handleDeleteReport = () => {
-    deleteReport.mutate(undefined, {
-      onSuccess: () => {
-        // ออกจากหน้านี้ก่อน แล้วค่อยล้าง cache ของรายการที่ถูกลบ (กัน refetch แล้วเจอ 404)
-        navigate("/", { replace: true });
-        queryClient.removeQueries({ queryKey: ["report", reportId], exact: true });
-      },
-    });
   };
 
   if (!isValidId) {
@@ -167,14 +140,6 @@ export default function ReportDetailPage() {
     <DetailLayout onBack={goBack}>
       {/* การ์ดรายละเอียดเคส */}
       <section className="bg-[#f0f8ff] rounded-[32px] p-6 md:p-8 border border-blue-100/60 shadow-sm">
-        {isEditing ? (
-          <EditReportForm
-            report={report}
-            onCancel={() => setIsEditing(false)}
-            onSaved={() => setIsEditing(false)}
-          />
-        ) : (
-          <>
             <div className="text-center">
               <h2 className="text-xl md:text-2xl font-bold text-[#1a1a1a] leading-snug break-words">
                 {report.title}
@@ -214,75 +179,6 @@ export default function ReportDetailPage() {
               </InfoRow>
               <InfoRow label="ผู้แจ้ง">{report.user.name}</InfoRow>
             </dl>
-
-            {/* ปุ่มจัดการเคส: เปลี่ยนสถานะ / แก้ไข / ลบ */}
-            <div className="mt-5 pt-4 border-t border-blue-100">
-              {confirmingDelete ? (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-sm text-red-700 font-medium">
-                    ลบรายการนี้พร้อมเบาะแสทั้งหมด? การลบไม่สามารถย้อนกลับได้
-                  </p>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingDelete(false)}
-                      disabled={deleteReport.isPending}
-                      className={secondaryButtonClass}
-                    >
-                      ยกเลิก
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDeleteReport}
-                      disabled={deleteReport.isPending}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden />
-                      {deleteReport.isPending ? "กำลังลบ..." : "ยืนยันลบ"}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2 justify-end">
-                  <button
-                    type="button"
-                    onClick={() => statusMutation.mutate(isFound ? "LOST" : "FOUND")}
-                    disabled={statusMutation.isPending}
-                    className={isFound ? secondaryButtonClass : primaryButtonClass}
-                  >
-                    {isFound ? (
-                      <RotateCcw className="w-4 h-4" aria-hidden />
-                    ) : (
-                      <Check className="w-4 h-4" aria-hidden />
-                    )}
-                    {statusMutation.isPending
-                      ? "กำลังอัปเดต..."
-                      : isFound
-                        ? "เปิดเคสอีกครั้ง"
-                        : "ทำเครื่องหมายว่าพบแล้ว"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(true)}
-                    className={secondaryButtonClass}
-                  >
-                    <Pencil className="w-4 h-4" aria-hidden />
-                    แก้ไข
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingDelete(true)}
-                    className={`${secondaryButtonClass} text-red-700 hover:bg-red-50`}
-                  >
-                    <Trash2 className="w-4 h-4" aria-hidden />
-                    ลบ
-                  </button>
-                </div>
-              )}
-              <ErrorNotice error={statusMutation.error ?? deleteReport.error} />
-            </div>
-          </>
-        )}
       </section>
 
       {/* เบาะแสที่ได้รับ */}

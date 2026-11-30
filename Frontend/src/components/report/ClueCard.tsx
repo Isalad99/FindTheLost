@@ -20,7 +20,8 @@ export default function ClueCard({ clue, onDelete, isDeleting }: ClueCardProps) 
         <Photo
           src={clue.imageUrl}
           alt={`ภาพเบาะแสจาก ${clue.user.name}`}
-          className="w-full max-w-xs h-56 mx-auto rounded-[18px] mb-4"
+          natural
+          className="mx-auto rounded-[18px] mb-4"
         />
       )}
 
