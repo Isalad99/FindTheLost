@@ -66,7 +66,13 @@ const createClueSchema = z.object({
   imageUrl: optionalUrl,
   reportId: z.coerce.number().int().positive(),
   userId: z.coerce.number().int().positive(),
+  showTel: z.boolean().optional().default(false),
 });
+
+// ซ่อนเบอร์ผู้ส่งเบาะแสที่ไม่ได้ยินยอมให้แสดง (กรองที่ฝั่ง Server ไม่ส่งเบอร์ออกไปเลย)
+function maskClueTel<T extends { showTel: boolean; user: { tel?: string | null } }>(clue: T): T {
+  return { ...clue, user: { ...clue.user, tel: clue.showTel ? clue.user.tel ?? null : null } };
+}
 
 // 1. Health Check Endpoint
 app.get("/", (_req: Request, res: Response) => {
@@ -146,7 +152,7 @@ app.get("/api/reports/:id", async (req: Request, res: Response) => {
         clues: {
           include: {
             user: {
-              select: { id: true, name: true },
+              select: { id: true, name: true, tel: true },
             },
           },
           orderBy: { createdAt: "desc" }, // เบาะแสล่าสุดขึ้นก่อน
@@ -158,7 +164,7 @@ app.get("/api/reports/:id", async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, message: "ไม่พบข้อมูลที่ระบุ" });
     }
 
-    res.json({ success: true, data: report });
+    res.json({ success: true, data: { ...report, clues: report.clues.map(maskClueTel) } });
   } catch (error) {
     console.error("Error fetching report detail:", error);
     res.status(500).json({ success: false, message: "เกิดข้อผิดพลาดในการดึงข้อมูล" });
@@ -193,7 +199,7 @@ app.post("/api/reports", async (req: Request, res: Response) => {
       },
       include: {
         user: {
-          select: { id: true, name: true },
+          select: { id: true, name: true, tel: true },
         },
       },
     });
@@ -321,7 +327,7 @@ app.post("/api/clues", async (req: Request, res: Response) => {
         errors: formatZodError(parsed.error),
       });
     }
-    const { message, imageUrl, location, reportId, userId } = parsed.data;
+    const { message, imageUrl, location, reportId, userId, showTel } = parsed.data;
 
     // เคสที่พบแล้วจะปิดรับเบาะแส (ต้องเปิดเคสอีกครั้งก่อนจึงจะส่งได้)
     const targetReport = await prisma.lostReport.findUnique({
@@ -343,6 +349,7 @@ app.post("/api/clues", async (req: Request, res: Response) => {
         message,
         imageUrl: imageUrl || null,
         location: location || null,
+        showTel,
         reportId,
         userId,
       },
@@ -356,7 +363,7 @@ app.post("/api/clues", async (req: Request, res: Response) => {
     res.status(201).json({
       success: true,
       message: "ส่งข้อมูลเบาะแสเรียบร้อยแล้ว",
-      data: newClue,
+      data: maskClueTel(newClue),
     });
   } catch (error) {
     // P2003 = reportId หรือ userId ไม่มีอยู่จริง (Foreign key constraint)

@@ -22,6 +22,10 @@ export default function ClueForm({ reportId }: { reportId: number }) {
   const [message, setMessage] = useState("");
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [showTel, setShowTel] = useState(false);
+
+  // ผู้ใช้ต้องมีเบอร์โทรในโปรไฟล์ถึงจะเลือกแสดงเบอร์ได้
+  const hasTel = Boolean(user?.tel?.trim());
 
   const selectedUserId = user?.id ?? null;
   // ยังไม่ล็อกอิน → ล็อกทุกช่องเป็นสีเทา กรอกไม่ได้
@@ -41,6 +45,7 @@ export default function ClueForm({ reportId }: { reportId: number }) {
         message: message.trim(),
         location: location.trim(),
         imageUrl: imageUrl.trim(),
+        showTel: hasTel && showTel,
         reportId,
         userId: selectedUserId,
       },
@@ -49,6 +54,7 @@ export default function ClueForm({ reportId }: { reportId: number }) {
           setMessage("");
           setLocation("");
           setImageUrl("");
+          setShowTel(false);
         },
       },
     );
@@ -147,6 +153,30 @@ export default function ClueForm({ reportId }: { reportId: number }) {
             />
           </div>
         </div>
+      </div>
+
+      <div className="mt-3">
+        <label
+          className={`inline-flex items-center gap-2 text-sm ${
+            locked || !hasTel
+              ? "text-gray-400 cursor-not-allowed"
+              : "text-gray-800 cursor-pointer"
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={hasTel && showTel}
+            onChange={(e) => setShowTel(e.target.checked)}
+            disabled={locked || !hasTel || createClue.isPending}
+            className="w-4 h-4 accent-black"
+          />
+          ยินยอมที่จะแสดงเบอร์โทรของฉันใต้ชื่อ
+        </label>
+        {!locked && !hasTel && (
+          <p className="mt-1 text-xs text-gray-500">
+            บัญชีนี้ยังไม่มีเบอร์โทร จึงเลือกแสดงเบอร์ไม่ได้
+          </p>
+        )}
       </div>
 
       <ErrorNotice error={createClue.error} />

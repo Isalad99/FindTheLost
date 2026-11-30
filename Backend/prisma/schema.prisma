@@ -70,6 +70,7 @@ model Clue {
   message   String     // ข้อความแจ้งเบาะแส
   imageUrl  String?    // ลิงก์รูปถ่ายเบาะแสหรือจุดที่พบเห็น (ถ้ามี)
   location  String?    // สถานที่ที่พบเบาะแส (ถ้ามี)
+  showTel   Boolean    @default(false) // ผู้ส่งยินยอมให้แสดงเบอร์โทรใต้ชื่อหรือไม่
 
   // แจ้งให้กับเคสไหน
   reportId  Int

@@ -26,6 +26,7 @@ export interface LostReport {
 export interface ClueUser {
   id: number;
   name: string;
+  tel?: string | null;
 }
 
 export interface Clue {
@@ -33,6 +34,7 @@ export interface Clue {
   message: string;
   imageUrl?: string | null;
   location?: string | null;
+  showTel?: boolean;
   reportId: number;
   userId: number;
   user: ClueUser;
@@ -81,6 +83,7 @@ export interface CreateClueInput {
   message: string;
   location: string;
   imageUrl: string;
+  showTel: boolean;
   reportId: number;
   userId: number;
 }
