@@ -54,7 +54,7 @@ export default function HistoryPage() {
                 </p>
               )}
               {clue.imageUrl && (
-                <img src={clue.imageUrl} alt="" className="mt-3 h-32 rounded-lg object-cover" />
+                <img src={clue.imageUrl} alt="" className="mt-3 block w-auto h-auto max-w-full rounded-lg" />
               )}
             </li>
           ))}

@@ -125,15 +125,20 @@ FindTheLost/
    DIRECT_URL="postgresql://postgres.[REF]:[PASSWORD]@aws-1-[REGION].pooler.supabase.com:5432/postgres"
    ```
 
-3. ซิงค์โครงสร้างตารางขึ้นฐานข้อมูล:
+3. สร้าง Prisma Client (ต้องรันทุกครั้งหลัง clone โปรเจกต์ หรือหลังแก้ `schema.prisma`):
    ```bash
-   npx prisma db push
+   npx prisma generate
    ```
 
-4. นำเข้าข้อมูลจำลอง (Mock Data 40 รายการ):
+4. **กรณีที่ฐานข้อมูลมีตารางและข้อมูลอยู่แล้ว** ให้ข้ามขั้นตอนนี้ไปที่ข้อ 5 ได้เลย
+
+   **กรณีฐานข้อมูลใหม่ที่ยังไม่มีตาราง** ให้ซิงค์โครงสร้างตารางและนำเข้าข้อมูลจำลอง (Mock Data 40 รายการ):
    ```bash
+   npx prisma db push
    npx prisma db seed
    ```
+   > ถ้าแก้ `schema.prisma` เองแล้วต้องการให้ฐานข้อมูลตาม ให้รัน `npx prisma db push` อีกครั้ง
+   > (ไม่ควรรัน `npx prisma db seed` ซ้ำกับฐานข้อมูลที่มีข้อมูลอยู่แล้ว)
 
 5. เริ่มต้นรันเซิร์ฟเวอร์ Backend:
    ```bash
@@ -183,7 +188,7 @@ FindTheLost/
 
 - **User**: จัดเก็บข้อมูลผู้ใช้งาน (`id`, `email`, `password`, `name`, `tel`, `role`, `createdAt`)
 - **LostReport**: จัดเก็บข้อมูลการแจ้งหาย (`id`, `title`, `category`, `lostDate`, `description`, `lastSeenLocation`, `contactTel`, `imageUrl`, `status`, `userId`, `createdAt`)
-- **Clue**: จัดเก็บเบาะแส (`id`, `message`, `imageUrl`, `location`, `reportId`, `userId`, `createdAt`)
+- **Clue**: จัดเก็บเบาะแส (`id`, `message`, `imageUrl`, `location`, `showTel`, `reportId`, `userId`, `createdAt`)
 - **Enums**:
   - `Role`: `USER`, `ADMIN`
   - `Category`: `PERSON`, `PET`, `ITEM`

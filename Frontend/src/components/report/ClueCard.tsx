@@ -1,4 +1,4 @@
-import { MapPin, Trash2, User } from "lucide-react";
+import { MapPin, Phone, Trash2, User } from "lucide-react";
 import type { Clue } from "../../types";
 import Photo from "./Photo";
 import { formatDateTime } from "./utils";
@@ -20,7 +20,8 @@ export default function ClueCard({ clue, onDelete, isDeleting }: ClueCardProps) 
         <Photo
           src={clue.imageUrl}
           alt={`ภาพเบาะแสจาก ${clue.user.name}`}
-          className="w-full max-w-xs h-56 mx-auto rounded-[18px] mb-4"
+          natural
+          className="mx-auto rounded-[18px] mb-4"
         />
       )}
 
@@ -38,11 +39,22 @@ export default function ClueCard({ clue, onDelete, isDeleting }: ClueCardProps) 
       )}
 
       <footer className="mt-4 pt-3 border-t border-blue-100 flex items-center justify-between gap-3 text-xs text-gray-600">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
+        <span className="inline-flex items-center gap-2 min-w-0">
+          <span className="w-6 h-6 shrink-0 rounded-full bg-black text-white flex items-center justify-center">
             <User className="w-3.5 h-3.5" aria-hidden />
           </span>
-          จาก {clue.user.name}
+          <span className="min-w-0">
+            <span className="block break-words">จาก {clue.user.name}</span>
+            {clue.user.tel && (
+              <a
+                href={`tel:${clue.user.tel.replace(/[^0-9+]/g, "")}`}
+                className="mt-0.5 inline-flex items-center gap-1 text-blue-700 hover:underline"
+              >
+                <Phone className="w-3 h-3" aria-hidden />
+                {clue.user.tel}
+              </a>
+            )}
+          </span>
         </span>
         <span className="inline-flex items-center gap-3">
           <time dateTime={clue.createdAt}>{formatDateTime(clue.createdAt)}</time>
