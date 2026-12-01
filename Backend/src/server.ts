@@ -355,7 +355,7 @@ app.post("/api/clues", async (req: Request, res: Response) => {
       },
       include: {
         user: {
-          select: { id: true, name: true },
+          select: { id: true, name: true, tel: true },
         },
       },
     });
