@@ -8,7 +8,13 @@ import HistoryClueCard from './history/HistoryClueCard';
 export default function HistoryPage() {
   const user = useAuthStore((s) => s.user);
 
-  const { data: clues = [], isLoading, isError } = useQuery<MyClue[]>({
+  const {
+    data: clues = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery<MyClue[]>({
     queryKey: ['my-clues', user?.id],
     queryFn: () => getMyClues(user!.id),
     enabled: user !== null,
@@ -32,9 +38,6 @@ export default function HistoryPage() {
     );
   }
 
-  if (isLoading) return <p className="text-gray-500">กำลังโหลด...</p>;
-  if (isError) return <p className="text-red-600">โหลดประวัติไม่สำเร็จ</p>;
-
   return (
     <div className="pb-16">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
@@ -44,7 +47,39 @@ export default function HistoryPage() {
         </span>
       </div>
 
-      {clues.length === 0 ? (
+      {isLoading ? (
+        // Skeleton Loader ระหว่างโหลดข้อมูล
+        <ul className="space-y-4" aria-busy="true" aria-label="กำลังโหลดประวัติ">
+          {[0, 1, 2].map((i) => (
+            <li
+              key={i}
+              className="bg-white rounded-[24px] border border-gray-200 p-5 animate-pulse space-y-3"
+            >
+              <div className="h-4 bg-gray-200 rounded w-1/3" />
+              <div className="h-3 bg-gray-200 rounded w-full" />
+              <div className="h-3 bg-gray-200 rounded w-2/3" />
+            </li>
+          ))}
+        </ul>
+      ) : isError ? (
+        <div
+          role="alert"
+          className="text-center py-12 bg-white/70 rounded-3xl border border-gray-200"
+        >
+          <p className="font-semibold text-gray-800">โหลดประวัติไม่สำเร็จ</p>
+          <p className="text-sm text-gray-500 mt-1">
+            ตรวจสอบการเชื่อมต่อเครือข่ายหรือว่า Backend ทำงานอยู่ แล้วลองอีกครั้ง
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="mt-4 px-5 py-2 rounded-full text-sm font-medium bg-[#1a1a1a] text-white hover:bg-black transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isFetching ? 'กำลังลองใหม่...' : 'ลองอีกครั้ง'}
+          </button>
+        </div>
+      ) : clues.length === 0 ? (
         <p className="text-gray-500">คุณยังไม่เคยแจ้งเบาะแสให้เคสใดเลย</p>
       ) : (
         <ul className="space-y-4">
