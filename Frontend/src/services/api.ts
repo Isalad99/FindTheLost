@@ -11,6 +11,7 @@ import type {
   RegisterInput,
   ReportDetail,
   ReportStatus,
+  UpdateClueInput,
   UpdateReportInput,
   UserOption,
 } from '../types';
@@ -121,6 +122,13 @@ export function deleteReport(id: number): Promise<void> {
 export function createClue(input: CreateClueInput): Promise<Clue> {
   return request<Clue>('/clues', {
     method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateClue(id: number, input: UpdateClueInput): Promise<Clue> {
+  return request<Clue>(`/clues/${id}`, {
+    method: 'PUT',
     body: JSON.stringify(input),
   });
 }

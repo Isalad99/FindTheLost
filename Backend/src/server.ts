@@ -69,6 +69,14 @@ const createClueSchema = z.object({
   showTel: z.boolean().optional().default(false),
 });
 
+// Schema สำหรับแก้ไขเบาะแส (ไม่ให้ย้ายเคส/เปลี่ยนเจ้าของ)
+const updateClueSchema = z.object({
+  message: z.string().trim().min(1, "กรุณากรอกข้อความเบาะแส").max(1000, "ยาวเกิน 1000 ตัวอักษร"),
+  location: z.string().trim().max(300, "ยาวเกิน 300 ตัวอักษร").nullish(),
+  imageUrl: optionalUrl,
+  showTel: z.boolean().optional().default(false),
+});
+
 // ซ่อนเบอร์ผู้ส่งเบาะแสที่ไม่ได้ยินยอมให้แสดง (กรองที่ฝั่ง Server ไม่ส่งเบอร์ออกไปเลย)
 function maskClueTel<T extends { showTel: boolean; user: { tel?: string | null } }>(clue: T): T {
   return { ...clue, user: { ...clue.user, tel: clue.showTel ? clue.user.tel ?? null : null } };
@@ -375,7 +383,46 @@ app.post("/api/clues", async (req: Request, res: Response) => {
   }
 });
 
-// 3.2 ลบเบาะแส
+// 3.2 แก้ไขเบาะแส (PUT)
+app.put("/api/clues/:id", async (req: Request, res: Response) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) {
+      return res.status(400).json({ success: false, message: "ID ไม่ถูกต้อง" });
+    }
+
+    const parsed = updateClueSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: "ข้อมูลไม่ถูกต้อง",
+        errors: formatZodError(parsed.error),
+      });
+    }
+    const { message, imageUrl, location, showTel } = parsed.data;
+
+    const updated = await prisma.clue.update({
+      where: { id },
+      data: {
+        message,
+        imageUrl: imageUrl || null,
+        location: location || null,
+        showTel,
+      },
+      include: { user: { select: { id: true, name: true, tel: true } } },
+    });
+
+    res.json({ success: true, message: "แก้ไขเบาะแสเรียบร้อยแล้ว", data: maskClueTel(updated) });
+  } catch (error) {
+    if (prismaErrorCode(error) === "P2025") {
+      return res.status(404).json({ success: false, message: "ไม่พบเบาะแสที่ระบุ" });
+    }
+    console.error("Error updating clue:", error);
+    res.status(500).json({ success: false, message: "เกิดข้อผิดพลาดในการแก้ไขเบาะแส" });
+  }
+});
+
+// 3.3 ลบเบาะแส
 app.delete("/api/clues/:id", async (req: Request, res: Response) => {
   try {
     const id = parseId(req.params.id);
