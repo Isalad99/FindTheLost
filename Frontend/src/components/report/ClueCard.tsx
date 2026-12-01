@@ -1,4 +1,5 @@
 import { MapPin, Phone, Trash2, User } from "lucide-react";
+import { useAuthStore } from "../../stores/useAuthStore";
 import type { Clue } from "../../types";
 import Photo from "./Photo";
 import { formatDateTime } from "./utils";
@@ -10,6 +11,9 @@ interface ClueCardProps {
 }
 
 export default function ClueCard({ clue, onDelete, isDeleting }: ClueCardProps) {
+  const user = useAuthStore((s) => s.user);
+  const isOwner = user?.id === clue.userId;
+
   return (
     <article
       className={`bg-[#f0f8ff] rounded-[28px] border border-blue-100/60 p-5 md:p-6 transition-opacity ${
@@ -58,16 +62,18 @@ export default function ClueCard({ clue, onDelete, isDeleting }: ClueCardProps) 
         </span>
         <span className="inline-flex items-center gap-3">
           <time dateTime={clue.createdAt}>{formatDateTime(clue.createdAt)}</time>
-          <button
-            type="button"
-            onClick={() => onDelete(clue.id)}
-            disabled={isDeleting}
-            title="ลบเบาะแสนี้"
-            aria-label="ลบเบาะแสนี้"
-            className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:cursor-not-allowed"
-          >
-            <Trash2 className="w-4 h-4" aria-hidden />
-          </button>
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => onDelete(clue.id)}
+              disabled={isDeleting}
+              title="ลบเบาะแสนี้"
+              aria-label="ลบเบาะแสนี้"
+              className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:cursor-not-allowed"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden />
+            </button>
+          )}
         </span>
       </footer>
     </article>
