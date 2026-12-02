@@ -118,7 +118,7 @@ export interface AuthUser {
 export interface RegisterInput {
   email: string;
   name: string;
-  tel?: string;
+  tel: string;
   password: string;
 }
 

@@ -64,21 +64,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 // ---------- Reports ----------
 
 export async function getReports(category?: Category): Promise<LostReport[]> {
-  try {
-    const url = new URL(`${API_BASE_URL}/reports`);
-    if (category) {
-      url.searchParams.set('category', category);
-    }
-    const res = await fetch(url.toString());
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
-    }
-    const json: ApiResponse<LostReport[]> = await res.json();
-    return json.data || [];
-  } catch (err) {
-    console.warn('Backend API unreachable, returning empty list:', err);
-    return [];
-  }
+  // ใช้ request() กลาง เพื่อให้โยน ApiError เมื่อเชื่อมต่อ Backend ไม่ได้
+  // ทำให้ useQuery ตั้งค่า isError = true และแสดง Error Feedback ที่ Dashboard
+  const query = category ? `?category=${encodeURIComponent(category)}` : '';
+  const data = await request<LostReport[]>(`/reports${query}`);
+  return data ?? [];
 }
 
 export function getReportById(id: number): Promise<ReportDetail> {
